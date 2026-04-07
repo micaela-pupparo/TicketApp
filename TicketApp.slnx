@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="TicketApp.Core/TicketApp.Core.csproj" />
+  <Project Path="TicketApp/TicketApp.csproj" />
+</Solution>

@@ -1,0 +1,295 @@
+﻿<Window x:Class="TicketApp.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:enums="clr-namespace:TicketApp.Core.Domain.Enums;assembly=TicketApp.Core"
+        mc:Ignorable="d"
+        Title="Ticket Manager" Height="700" Width="1120"
+        MinHeight="560" MinWidth="940">
+    <Window.Resources>
+        <Style x:Key="HeaderButtonStyle" TargetType="Button">
+            <Setter Property="Padding" Value="16,8" />
+            <Setter Property="Margin" Value="0,0,8,0" />
+            <Setter Property="MinWidth" Value="112" />
+            <Setter Property="Height" Value="36" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+
+        <Style x:Key="HeaderPrimaryButtonStyle" TargetType="Button" BasedOn="{StaticResource PrimaryButtonStyle}">
+            <Setter Property="Padding" Value="16,8" />
+            <Setter Property="Margin" Value="0,0,8,0" />
+            <Setter Property="MinWidth" Value="112" />
+            <Setter Property="Height" Value="36" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+
+        <Style x:Key="RowActionButtonStyle" TargetType="Button">
+            <Setter Property="Padding" Value="10,4" />
+            <Setter Property="Margin" Value="3,0,3,0" />
+            <Setter Property="MinWidth" Value="64" />
+            <Setter Property="Height" Value="30" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+
+        <Style x:Key="StatusBadgeBorderStyle" TargetType="Border">
+            <Setter Property="Width" Value="110" />
+            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="Padding" Value="10,3" />
+            <Setter Property="Background" Value="#A0A0A0" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Status}" Value="{x:Static enums:TicketStatus.Nuevo}">
+                    <Setter Property="Background" Value="#1E8E3E" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Status}" Value="{x:Static enums:TicketStatus.EnProgreso}">
+                    <Setter Property="Background" Value="#005FB8" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Status}" Value="{x:Static enums:TicketStatus.EnEspera}">
+                    <Setter Property="Background" Value="#BF6A02" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Status}" Value="{x:Static enums:TicketStatus.Cerrado}">
+                    <Setter Property="Background" Value="#6B7280" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="PriorityBadgeBorderStyle" TargetType="Border">
+            <Setter Property="Width" Value="90" />
+            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="Padding" Value="10,3" />
+            <Setter Property="Background" Value="#64748B" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Priority}" Value="{x:Static enums:TicketPriority.Baja}">
+                    <Setter Property="Background" Value="#1D4ED8" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Priority}" Value="{x:Static enums:TicketPriority.Media}">
+                    <Setter Property="Background" Value="#0F766E" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Priority}" Value="{x:Static enums:TicketPriority.Alta}">
+                    <Setter Property="Background" Value="#C2410C" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Priority}" Value="{x:Static enums:TicketPriority.Critica}">
+                    <Setter Property="Background" Value="#B91C1C" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0"
+                Background="#FFF3F4F6"
+                BorderBrush="#FFD1D5DB"
+                BorderThickness="1"
+                Padding="12"
+                Margin="0,0,0,14">
+            <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <TextBlock Text="Ticket Manager"
+                       FontSize="28"
+                       FontWeight="SemiBold"
+                       VerticalAlignment="Center" />
+
+            <StackPanel Grid.Column="1"
+                        Orientation="Horizontal"
+                        VerticalAlignment="Center">
+                <Button Content="Create Ticket"
+                    Style="{StaticResource HeaderPrimaryButtonStyle}"
+                        Command="{Binding OpenCreateTicketCommand}" />
+                <Button Content="Refresh"
+                        Margin="0"
+                        Style="{StaticResource HeaderButtonStyle}"
+                        Command="{Binding RefreshCommand}" />
+            </StackPanel>
+                </Grid>
+            </Border>
+
+        <Border Grid.Row="1"
+                Padding="14"
+                BorderBrush="#D1D5DB"
+                BorderThickness="1"
+            CornerRadius="4"
+                Background="#F8FAFC"
+                Margin="0,0,0,14">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2*" />
+                    <ColumnDefinition Width="1.2*" />
+                    <ColumnDefinition Width="1*" />
+                    <ColumnDefinition Width="1*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <TextBox Grid.Column="0"
+                         Height="34"
+                         Margin="0,0,10,0"
+                         VerticalContentAlignment="Center"
+                         Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
+
+                <ComboBox Grid.Column="1"
+                          Height="34"
+                          Margin="0,0,10,0"
+                          DisplayMemberPath="Label"
+                          SelectedValuePath="Value"
+                          ItemsSource="{Binding StatusOptions}"
+                          SelectedValue="{Binding SelectedStatus, Mode=TwoWay}" />
+
+                <DatePicker Grid.Column="2"
+                            Height="34"
+                            Margin="0,0,10,0"
+                            SelectedDate="{Binding FromDate, Mode=TwoWay}" />
+
+                <DatePicker Grid.Column="3"
+                            Height="34"
+                            Margin="0,0,10,0"
+                            SelectedDate="{Binding ToDate, Mode=TwoWay}" />
+
+                <Button Grid.Column="4"
+                        Content="Search"
+                        Height="34"
+                        Padding="16,6"
+                        FontWeight="SemiBold"
+                        Style="{StaticResource PrimaryButtonStyle}"
+                        Command="{Binding SearchCommand}" />
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="2">
+            <DataGrid ItemsSource="{Binding Tickets}"
+                      SelectedItem="{Binding SelectedTicket}"
+                      AutoGenerateColumns="False"
+                      IsReadOnly="True"
+                      SelectionMode="Single"
+                      SelectionUnit="FullRow"
+                      GridLinesVisibility="Horizontal"
+                      HeadersVisibility="Column"
+                      RowHeaderWidth="0"
+                      AlternatingRowBackground="#F9FAFB"
+                      BorderBrush="#D1D5DB"
+                      BorderThickness="1">
+                <DataGrid.Columns>
+                    <DataGridTemplateColumn Header="Actions" Width="230">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                    <Button Content="Detail"
+                                            Style="{StaticResource RowActionButtonStyle}"
+                                            Command="{Binding DataContext.OpenTicketDetailCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                            CommandParameter="{Binding}" />
+                                    <Button Content="Edit"
+                                            Style="{StaticResource RowActionButtonStyle}"
+                                            Command="{Binding DataContext.OpenEditTicketCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                            CommandParameter="{Binding}" />
+                                    <Button Content="Delete"
+                                            Margin="0"
+                                            Style="{StaticResource RowActionButtonStyle}"
+                                            Command="{Binding DataContext.DeleteTicketCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                            CommandParameter="{Binding}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <DataGridTextColumn Header="Title" Binding="{Binding Title}" Width="3*" />
+
+                    <DataGridTemplateColumn Header="Status" Width="170">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource StatusBadgeBorderStyle}"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center">
+                                    <TextBlock Foreground="White"
+                                               FontWeight="SemiBold"
+                                               HorizontalAlignment="Center"
+                                               TextAlignment="Center">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Text" Value="{Binding Status}" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Status}" Value="{x:Static enums:TicketStatus.EnProgreso}">
+                                                        <Setter Property="Text" Value="En Progreso" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Status}" Value="{x:Static enums:TicketStatus.EnEspera}">
+                                                        <Setter Property="Text" Value="En Espera" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </Border>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <DataGridTemplateColumn Header="Priority" Width="140">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource PriorityBadgeBorderStyle}"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center">
+                                    <TextBlock Foreground="White"
+                                               FontWeight="SemiBold"
+                                               HorizontalAlignment="Center"
+                                               TextAlignment="Center"
+                                               Text="{Binding Priority}" />
+                                </Border>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <DataGridTextColumn Header="Created At" Binding="{Binding CreatedAt, StringFormat={}{0:yyyy-MM-dd HH:mm}}" Width="180" />
+                </DataGrid.Columns>
+            </DataGrid>
+
+            <TextBlock Text="No tickets found."
+                       FontSize="16"
+                       FontWeight="SemiBold"
+                       Foreground="#4B5563"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"
+                       Visibility="Collapsed">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                        <Style.Triggers>
+                            <MultiDataTrigger>
+                                <MultiDataTrigger.Conditions>
+                                    <Condition Binding="{Binding IsLoading}" Value="False" />
+                                    <Condition Binding="{Binding IsEmpty}" Value="True" />
+                                </MultiDataTrigger.Conditions>
+                                <Setter Property="Visibility" Value="Visible" />
+                            </MultiDataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+
+            <Border Background="#DCEAFE"
+                    Opacity="0.8"
+                    Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibilityConverter}}">
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                    <TextBlock Text="Loading tickets..."
+                               FontSize="16"
+                               FontWeight="SemiBold"
+                               Foreground="#1E3A8A" />
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <StackPanel Grid.Row="3" Margin="0,12,0,0">
+            <TextBlock Text="{Binding ErrorMessage}"
+                       Foreground="#B00020"
+                       TextWrapping="Wrap" />
+        </StackPanel>
+    </Grid>
+</Window>

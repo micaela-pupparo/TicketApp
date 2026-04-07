@@ -1,0 +1,235 @@
+<Window x:Class="TicketApp.Views.TicketDetailWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Ticket Detail"
+        Height="680"
+        Width="900"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="CanResize"
+        MinWidth="720"
+        MinHeight="560">
+    <Window.Resources>
+        <Style x:Key="CardBorderStyle" TargetType="Border">
+            <Setter Property="Background" Value="#FFFDFDFD" />
+            <Setter Property="BorderBrush" Value="#FFD9DEE5" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="Padding" Value="16" />
+            <Setter Property="Margin" Value="0,0,0,12" />
+        </Style>
+
+        <Style x:Key="FieldLabelStyle" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="#FF334155" />
+            <Setter Property="VerticalAlignment" Value="Top" />
+            <Setter Property="Margin" Value="0,0,8,8" />
+        </Style>
+
+        <Style x:Key="FieldValueStyle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#FF0F172A" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Margin" Value="0,0,0,8" />
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0"
+                   Text="Ticket Detail"
+                   FontSize="24"
+                   FontWeight="SemiBold"
+                   Foreground="#FF0F172A"
+                   Margin="0,0,0,12" />
+
+        <StackPanel Grid.Row="1" Margin="0,0,0,12">
+            <TextBlock Text="{Binding ErrorMessage}" Foreground="#B00020" TextWrapping="Wrap" />
+            <TextBlock Text="Loading..."
+                       Foreground="#FF1D4ED8"
+                       FontWeight="SemiBold"
+                       Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibilityConverter}}" />
+        </StackPanel>
+
+        <Grid Grid.Row="2">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <Border Grid.Row="0" Style="{StaticResource CardBorderStyle}" DataContext="{Binding Ticket}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="140" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <Grid Grid.Row="0" Grid.ColumnSpan="2" Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock Grid.Column="0"
+                                   Text="{Binding Title}"
+                                   FontSize="20"
+                                   FontWeight="Bold"
+                                   Foreground="#FF0F172A"
+                                   VerticalAlignment="Center"
+                                   TextTrimming="CharacterEllipsis" />
+
+                        <StackPanel Grid.Column="1" Orientation="Horizontal">
+                            <Button Content="Edit"
+                                    Width="72"
+                                    Height="30"
+                                    Margin="8,0,8,0"
+                                    Command="{Binding DataContext.EditCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
+                            <Button Content="Close Ticket"
+                                    Width="104"
+                                    Height="30"
+                                    Command="{Binding DataContext.CloseTicketCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Status" Style="{StaticResource FieldLabelStyle}" />
+                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Status}" Style="{StaticResource FieldValueStyle}" />
+
+                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Priority" Style="{StaticResource FieldLabelStyle}" />
+                    <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Priority}" Style="{StaticResource FieldValueStyle}" />
+
+                    <TextBlock Grid.Row="3" Grid.Column="0" Text="Created At" Style="{StaticResource FieldLabelStyle}" />
+                    <TextBlock Grid.Row="3" Grid.Column="1"
+                               Text="{Binding CreatedAt, StringFormat={}{0:yyyy-MM-dd HH:mm}}"
+                               Style="{StaticResource FieldValueStyle}" />
+
+                    <TextBlock Grid.Row="4" Grid.Column="0" Text="Description" Style="{StaticResource FieldLabelStyle}" />
+                    <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding Description}" Style="{StaticResource FieldValueStyle}" />
+                </Grid>
+            </Border>
+
+            <Border Grid.Row="1" Style="{StaticResource CardBorderStyle}" Margin="0,0,0,0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0"
+                               Text="Comments"
+                               FontSize="18"
+                               FontWeight="SemiBold"
+                               Foreground="#FF0F172A"
+                               Margin="0,0,0,12" />
+
+                    <Grid Grid.Row="1">
+                        <ListBox x:Name="CommentsList"
+                                 ItemsSource="{Binding Ticket.Comments}"
+                                 HorizontalContentAlignment="Stretch"
+                                 BorderThickness="0"
+                                 Background="Transparent"
+                                 Margin="0,0,0,12">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderBrush="#FFE2E8F0"
+                                            BorderThickness="1"
+                                            CornerRadius="4"
+                                            Background="#FFF8FAFC"
+                                            Padding="12"
+                                            Margin="0,0,0,8">
+                                        <Grid>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                            </Grid.RowDefinitions>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+
+                                            <TextBlock Grid.Row="0" Grid.Column="0"
+                                                       Text="{Binding Author}"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="#FF1E293B"
+                                                       Margin="0,0,8,4" />
+
+                                            <TextBlock Grid.Row="0" Grid.Column="1"
+                                                       Text="{Binding CreatedAt, StringFormat={}{0:yyyy-MM-dd HH:mm}}"
+                                                       Foreground="#FF64748B"
+                                                       FontSize="12" />
+
+                                            <TextBlock Grid.Row="1" Grid.ColumnSpan="2"
+                                                       Text="{Binding Content}"
+                                                       TextWrapping="Wrap"
+                                                       Foreground="#FF0F172A" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+
+                        <TextBlock Text="No comments yet."
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"
+                                   Foreground="#FF64748B"
+                                   FontStyle="Italic"
+                                   Visibility="Collapsed">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <MultiDataTrigger>
+                                            <MultiDataTrigger.Conditions>
+                                                <Condition Binding="{Binding IsLoading}" Value="False" />
+                                                <Condition Binding="{Binding ElementName=CommentsList, Path=HasItems}" Value="False" />
+                                            </MultiDataTrigger.Conditions>
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </MultiDataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Grid>
+
+                    <StackPanel Grid.Row="2">
+                        <TextBlock Text="Add Comment"
+                                   FontWeight="SemiBold"
+                                   Foreground="#FF334155"
+                                   Margin="0,0,0,6" />
+
+                        <TextBox Text="{Binding NewCommentText, UpdateSourceTrigger=PropertyChanged}"
+                                 AcceptsReturn="True"
+                                 TextWrapping="Wrap"
+                                 VerticalScrollBarVisibility="Auto"
+                                 MinHeight="90"
+                                 MaxHeight="180"
+                                 Margin="0,0,0,8" />
+
+                        <Button Content="Add Comment"
+                                Width="140"
+                                HorizontalAlignment="Left"
+                                Style="{StaticResource PrimaryButtonStyle}"
+                                Command="{Binding AddCommentCommand}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button Content="Close"
+                    Width="120"
+                    Command="{Binding CloseDialogCommand}" />
+        </StackPanel>
+    </Grid>
+</Window>
